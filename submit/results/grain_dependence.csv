@@ -1,0 +1,5 @@
+merge_gap_s,min_bout_s,level,n_events,median_duration_s,mean_duration_s,time_grooming_pct
+0.15,0.2,sweep,7,0.433,0.448,19.5
+0.5,0.5,,3,1.867,1.733,32.37
+1.0,1.0,,2,2.15,2.15,26.76
+2.0,3.0,"episode, Qiao-like",1,8.2,8.2,51.04

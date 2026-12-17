@@ -79,5 +79,103 @@
       "median_duration_s": 0.283,
       "time_grooming_pct": 7.88
     }
+  ],
+  "grain_dependence": [
+    {
+      "merge_gap_s": 0.15,
+      "min_bout_s": 0.2,
+      "level": "sweep",
+      "n_events": 7,
+      "median_duration_s": 0.433,
+      "mean_duration_s": 0.448,
+      "time_grooming_pct": 19.5,
+      "events_s": [
+        [
+          0.63,
+          1.07
+        ],
+        [
+          1.23,
+          1.53
+        ],
+        [
+          3.2,
+          3.9
+        ],
+        [
+          4.9,
+          5.27
+        ],
+        [
+          6.97,
+          7.43
+        ],
+        [
+          7.73,
+          8.27
+        ],
+        [
+          8.5,
+          8.83
+        ]
+      ]
+    },
+    {
+      "merge_gap_s": 0.5,
+      "min_bout_s": 0.5,
+      "level": "",
+      "n_events": 3,
+      "median_duration_s": 1.867,
+      "mean_duration_s": 1.733,
+      "time_grooming_pct": 32.37,
+      "events_s": [
+        [
+          0.63,
+          1.53
+        ],
+        [
+          3.2,
+          5.63
+        ],
+        [
+          6.97,
+          8.83
+        ]
+      ]
+    },
+    {
+      "merge_gap_s": 1.0,
+      "min_bout_s": 1.0,
+      "level": "",
+      "n_events": 2,
+      "median_duration_s": 2.15,
+      "mean_duration_s": 2.15,
+      "time_grooming_pct": 26.76,
+      "events_s": [
+        [
+          3.2,
+          5.63
+        ],
+        [
+          6.97,
+          8.83
+        ]
+      ]
+    },
+    {
+      "merge_gap_s": 2.0,
+      "min_bout_s": 3.0,
+      "level": "episode, Qiao-like",
+      "n_events": 1,
+      "median_duration_s": 8.2,
+      "mean_duration_s": 8.2,
+      "time_grooming_pct": 51.04,
+      "events_s": [
+        [
+          0.63,
+          8.83
+        ]
+      ]
+    }
   ]
 }

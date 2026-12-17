@@ -10,6 +10,7 @@ resulting pose estimates.
 | Path | What it is |
 | --- | --- |
 | `submit/groom_velocity.py` | The analysis. Reads a DeepLabCut CSV/H5 and writes bouts, figures and a summary. |
+| `submit/make_report_figure.py` | Builds the composite figure used in the report. |
 | `submit/dlc_workflow_colab.ipynb` | The Colab notebook used to train and run DeepLabCut. |
 | `submit/data/grooming_src_tracking.csv` | DeepLabCut output for the analysed clip. |
 | `submit/results/` | Output of the run reported in the assignment. |
@@ -72,9 +73,39 @@ in empty background anterior to the head throughout the clip and is excluded.
 
 ## Result
 
-Seven bouts, median duration 0.43 s (IQR 0.35-0.50 s, range 0.30-0.70 s),
-occupying 19.5% of the recording. Four of the seven fall inside the 3-8 s
-window scored by eye, with a fifth adjacent at 8.5 s.
+Grooming is hierarchical, so the number of events depends on the grain at which
+they are merged and filtered. The analysis reports two levels.
+
+At the **episode grain** (merge 2.0 s, minimum 3.0 s, approximating the >3 s bout
+criterion of Qiao et al.) the clip contains **one grooming episode, 0.63-8.83 s,
+lasting 8.20 s** and occupying 51% of the recording.
+
+At the **sweep grain** (merge 0.15 s, minimum 0.20 s) that episode resolves into
+**seven discrete foreleg sweeps**, median duration 0.43 s (IQR 0.35-0.50 s, range
+0.30-0.70 s), mean onset-to-onset interval 1.31 s, repetition rate about 0.76 Hz,
+duty cycle 38%.
+
+| merge gap / min duration | events | median duration | % of clip |
+| --- | --- | --- | --- |
+| 0.15 / 0.20 s (sweep) | 7 | 0.43 s | 19.5 |
+| 0.5 / 0.5 s | 3 | 1.87 s | 32.4 |
+| 1.0 / 1.0 s | 2 | 2.15 s | 26.8 |
+| 2.0 / 3.0 s (episode) | 1 | 8.20 s | 51.0 |
+
+These are different levels of one behaviour, not competing estimates of one
+quantity. Qiao et al. (2018) report mean grooming event durations around 14 s,
+which is the same order as the 8.20 s episode here; the 0.43 s median is an
+order of magnitude shorter because it measures sweeps rather than episodes.
+
+The 51% figure is not comparable to the ~13% of waking time those authors report
+for iso31+ flies: that comes from multi-day continuous recording, while this is a
+short excerpt selected because it contains grooming.
+
+Scoring the clip by eye gave grooming at roughly 3-8 s. The detected episode
+contains that window and extends slightly beyond it at both ends.
+
+Only the left foreleg carries usable signal; the right foreleg prediction sits
+in empty background throughout and is excluded.
 
 ## Running it
 
@@ -86,12 +117,21 @@ python submit/groom_velocity.py submit/data/grooming_src_tracking.csv --fps 30 -
 Optional arguments:
 
 ```
---k-mad 1.5        speed threshold = median + k x MAD   (default 1.5)
+--k-mad 1.5        speed threshold = median + k x MAD        (default 1.5)
+--merge-gap 0.15   merge events separated by less than this  (default 0.15 s)
+--min-bout 0.20    discard events shorter than this          (default 0.20 s)
 --manual 3 8       a manually scored window, for validation only
 ```
 
-The script writes `bouts.csv`, `summary.json`, `threshold_sensitivity.csv` and
-two figures into the output directory.
+To score at the episode grain instead:
+
+```bash
+python groom_velocity.py <tracking.csv> --fps 30 --merge-gap 2.0 --min-bout 3.0
+```
+
+The script writes `bouts.csv`, `summary.json`, `threshold_sensitivity.csv`,
+`grain_dependence.csv` and two figures into the output directory. The composite
+figure used in the report is produced by `make_report_figure.py`.
 
 ## Reproducing the DeepLabCut steps
 

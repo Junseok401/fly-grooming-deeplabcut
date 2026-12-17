@@ -18,6 +18,18 @@ Readout
     3. grooming = foreleg speed above threshold AND locomotion below
        threshold, so that walking is not scored as grooming.
 
+Grooming is hierarchical, so the result depends on the grain at which
+events are merged and filtered. Two settings are reported:
+
+    sweep grain    merge 0.15 s, minimum 0.20 s -- individual leg sweeps
+    episode grain  merge 2.0 s,  minimum 3.0 s  -- sustained grooming
+                   episodes, approximating the >3 s bout criterion of
+                   Qiao et al. (2018), eLife 7:e34497
+
+The two are different levels of the same behaviour, not competing
+estimates of one quantity. --merge-gap and --min-bout set the grain; the
+summary also reports a sweep over four settings.
+
 The speed threshold is set from the data (median + k x MAD of the whole
 recording), not from the manual score, so that the comparison against the
 manual score remains an independent check.
@@ -116,8 +128,8 @@ def run(tracking_file, outdir, par, manual=None):
     v_th = med + par.k_mad * mad
     loco_th = float(np.nanquantile(loco, par.loco_quantile))
 
-    mask = (v > v_th) & (loco < loco_th)
-    bouts = detect_bouts(np.nan_to_num(mask, nan=False), par)
+    mask_raw = np.nan_to_num((v > v_th) & (loco < loco_th), nan=False)
+    bouts = detect_bouts(mask_raw, par)
 
     n = len(df); t = np.arange(n)/par.fps
     dur = np.array([(e-s+1)/par.fps for s, e in bouts])
@@ -155,7 +167,7 @@ def run(tracking_file, outdir, par, manual=None):
                    "end_s": round(e/par.fps,3), "duration_s": round((e-s+1)/par.fps,3)}
                   for i,(s,e) in enumerate(bouts)]).to_csv(outdir/"bouts.csv", index=False)
 
-    # sensitivity to the one free parameter
+    # sensitivity to the speed threshold, at the chosen grain
     rows = []
     for k in (1.0, 1.25, 1.5, 1.75, 2.0):
         th = med + k*mad
@@ -166,6 +178,23 @@ def run(tracking_file, outdir, par, manual=None):
                      "time_grooming_pct": round(100*dd.sum()/(n/par.fps),2) if len(dd) else 0.0})
     pd.DataFrame(rows).to_csv(outdir/"threshold_sensitivity.csv", index=False)
     stats["threshold_sensitivity"] = rows
+
+    # dependence on the grain at which events are merged and filtered
+    grain = []
+    for mg, mn, tag in [(0.15, 0.20, "sweep"), (0.5, 0.5, ""),
+                        (1.0, 1.0, ""), (2.0, 3.0, "episode, Qiao-like")]:
+        gp = Params(**{**asdict(par), "min_gap_s": mg, "min_bout_s": mn})
+        bb = detect_bouts(mask_raw, gp)
+        dd = np.array([(e-s+1)/par.fps for s, e in bb])
+        grain.append({"merge_gap_s": mg, "min_bout_s": mn, "level": tag,
+                      "n_events": len(bb),
+                      "median_duration_s": round(float(np.median(dd)),3) if len(dd) else None,
+                      "mean_duration_s": round(float(dd.mean()),3) if len(dd) else None,
+                      "time_grooming_pct": round(100*dd.sum()/(n/par.fps),2) if len(dd) else 0.0,
+                      "events_s": [[round(s/par.fps,2), round((e+1)/par.fps,2)] for s, e in bb]})
+    pd.DataFrame([{k: v for k, v in g.items() if k != "events_s"} for g in grain]).to_csv(
+        outdir/"grain_dependence.csv", index=False)
+    stats["grain_dependence"] = grain
 
     # ---- figures -------------------------------------------------------
     fig, ax = plt.subplots(2, 1, figsize=(11, 5.4), sharex=True,
@@ -199,10 +228,15 @@ if __name__ == "__main__":
     ap.add_argument("--outdir", default="results_velocity")
     ap.add_argument("--fps", type=float, required=True)
     ap.add_argument("--k-mad", type=float, default=1.5)
+    ap.add_argument("--merge-gap", type=float, default=0.15,
+                    help="merge events separated by less than this (s)")
+    ap.add_argument("--min-bout", type=float, default=0.20,
+                    help="discard events shorter than this (s)")
     ap.add_argument("--manual", nargs=2, type=float, default=None,
                     metavar=("START_S","END_S"),
                     help="manually scored grooming window, for validation only")
     a = ap.parse_args()
-    par = Params(fps=a.fps, k_mad=a.k_mad)
+    par = Params(fps=a.fps, k_mad=a.k_mad,
+                 min_gap_s=a.merge_gap, min_bout_s=a.min_bout)
     st = run(a.tracking_file, a.outdir, par, manual=tuple(a.manual) if a.manual else None)
     print(json.dumps({k:v for k,v in st.items() if k != "params"}, indent=2))
