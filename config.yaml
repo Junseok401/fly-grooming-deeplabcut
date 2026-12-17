@@ -1,0 +1,57 @@
+config_version: 0
+Task: fly_grooming
+scorer: junseok
+date: Dec16
+multianimalproject: false
+identity: null
+project_path: C:\Users\yud04\fly_grooming-junseok-2026-12-16
+pose_config_path: null
+engine: pytorch
+video_sets:
+  C:\Users\yud04\fly_grooming-junseok-2026-12-16\videos\grooming_src.mp4:
+    crop: 0, 960, 0, 720
+bodyparts:
+- head
+- foreleg_L
+- foreleg_R
+- thorax
+- abdomen_tip
+individuals:
+- individual_1
+uniquebodyparts: []
+multianimalbodyparts: []
+start: 0.0
+stop: 0.9959
+numframes2pick: 100
+skeleton:
+- - bodypart1
+  - bodypart2
+- - objectA
+  - bodypart3
+skeleton_color: black
+pcutoff: 0.6
+dotsize: 12
+alphavalue: 0.7
+colormap: rainbow
+TrainingFraction:
+- 0.95
+iteration: 0
+default_net_type: resnet_50
+default_augmenter: default
+default_track_method: null
+snapshotindex: -1
+detector_snapshotindex: -1
+batch_size: 8
+detector_batch_size: 1
+cropping: false
+x1: 0
+x2: 640
+y1: 277
+y2: 624
+corner2move2:
+- 50
+- 50
+move2corner: true
+SuperAnimalConversionTables: null
+resnet: null
+croppedtraining: null

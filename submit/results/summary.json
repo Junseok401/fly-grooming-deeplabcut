@@ -1,0 +1,83 @@
+{
+  "n_frames": 482,
+  "duration_analysed_s": 16.07,
+  "body_length_px": 69.12,
+  "frames_excluded_pct": {
+    "foreleg_L": 14.32,
+    "foreleg_R": 7.88
+  },
+  "speed_threshold_BL_per_s": 4.75,
+  "locomotion_threshold_BL_per_s": 1.1,
+  "n_bouts": 7,
+  "bout_duration_median_s": 0.433,
+  "bout_duration_iqr_s": [
+    0.35,
+    0.5
+  ],
+  "bout_duration_range_s": [
+    0.3,
+    0.7
+  ],
+  "time_grooming_pct": 19.5,
+  "params": {
+    "fps": 30.0,
+    "p_cut": 0.6,
+    "k_mad": 1.5,
+    "loco_quantile": 0.8,
+    "min_bout_s": 0.2,
+    "min_gap_s": 0.15,
+    "interp_limit": 5,
+    "smooth_window": 5
+  },
+  "agreement_with_manual_score": {
+    "manual_window_s": [
+      3.0,
+      8.0
+    ],
+    "sensitivity_pct": 36.0,
+    "false_alarm_pct": 12.0,
+    "frames_tp_fp_fn_tn": [
+      54,
+      40,
+      96,
+      292
+    ]
+  },
+  "threshold_sensitivity": [
+    {
+      "k_mad": 1.0,
+      "threshold_BL_per_s": 4.05,
+      "n_bouts": 7,
+      "median_duration_s": 0.5,
+      "time_grooming_pct": 24.27
+    },
+    {
+      "k_mad": 1.25,
+      "threshold_BL_per_s": 4.4,
+      "n_bouts": 6,
+      "median_duration_s": 0.517,
+      "time_grooming_pct": 22.61
+    },
+    {
+      "k_mad": 1.5,
+      "threshold_BL_per_s": 4.75,
+      "n_bouts": 7,
+      "median_duration_s": 0.433,
+      "time_grooming_pct": 19.5
+    },
+    {
+      "k_mad": 1.75,
+      "threshold_BL_per_s": 5.11,
+      "n_bouts": 6,
+      "median_duration_s": 0.333,
+      "time_grooming_pct": 12.66
+    },
+    {
+      "k_mad": 2.0,
+      "threshold_BL_per_s": 5.46,
+      "n_bouts": 4,
+      "median_duration_s": 0.283,
+      "time_grooming_pct": 7.88
+    }
+  ]
+}
